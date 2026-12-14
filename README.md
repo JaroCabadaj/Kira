@@ -1,13 +1,22 @@
 # Kira
 
-Planétu Kira napadli Attributers. Zastav ich skôr, než dosiahnu tvoju raketu.
+Planétu Kira napadli Attributers. Zastav ich skôr, než dosiahnu tvoju stíhačku.
 
 Webová verzia hry pôvodne napísanej pre ZX Spectrum 48k. Spustíš ju otvorením `index.html` v prehliadači.
+Na mobile sa pod obrazovkou zobrazia dotykové tlačidlá.
 
 ## Ovládanie
 
 | Kláves | Akcia |
 |--------|-------|
-| ↑ ↓ | pohyb rakety hore a dole |
-| ← → | otočenie rakety vľavo a vpravo |
-| medzerník | strela, začiatok hry |
+| ↑ ↓ | pohyb stíhačky hore a dole |
+| ← → | otočenie stíhačky vľavo a vpravo |
+| medzerník | strela, začiatok hry, preskočenie nahrávania |
+| B | bonusový náboj: zničí celý riadok |
+
+## Pravidlá
+
+- Za zásah 10 bodov × úroveň, za vyčistenú stranu riadku bonus 50 × úroveň.
+- Za každých 10 vyčistených riadkov dostaneš bonusový náboj.
+- Máš 3 životy. Keď Attributers dosiahnu stíhačku, stratíš život.
+- Keď vystrieľaš všetko, postúpiš do ďalšej úrovne a Attributers pribúdajú rýchlejšie.
