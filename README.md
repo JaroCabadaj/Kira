@@ -2,7 +2,9 @@
 
 Planétu Kira napadli Attributers. Zastav ich skôr, než dosiahnu tvoju stíhačku.
 
-Webová verzia hry pôvodne napísanej pre ZX Spectrum 48k. Spustíš ju otvorením `index.html` v prehliadači.
+**Hraj online: https://jarocabadaj.github.io/Kira/**
+
+Webová verzia hry pôvodne napísanej pre ZX Spectrum 48k. Lokálne ju spustíš otvorením `index.html` v prehliadači.
 Na mobile sa pod obrazovkou zobrazia dotykové tlačidlá.
 
 ## Ovládanie
