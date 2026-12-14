@@ -51,35 +51,50 @@ function beep(freq, ms, type = 'square') {
 }
 
 /* ---- Stav hry --------------------------------------------------------- */
-let state = 'title';          // title | play | over
-let grid, leftFill, rightFill, rocketRow, facing, bullet;
-let score, hits, level, spawnEvery, spawnTimer, overTimer, borderColor, borderTimer;
+let state = 'title';          // title | play | level | over
+let grid, leftFill, rightFill, leftColor, rightColor, rocketRow, facing, bullet;
+let score, level, spawnEvery, spawnTimer, overTimer, levelTimer, borderColor, borderTimer;
 let hiScore = Number(localStorage.getItem('kira.hiScore')) || 0;
 
+const randomColor = () => 1 + Math.floor(Math.random() * 7) + (Math.random() < 0.5 ? BRIGHT : 0);
+
 function newGame() {
-  grid = Array.from({ length: PLAY_ROWS }, () => new Array(COLS).fill(-1));
-  leftFill = new Array(PLAY_ROWS).fill(0);
-  rightFill = new Array(PLAY_ROWS).fill(0);
   rocketRow = Math.floor(PLAY_ROWS / 2);
   facing = 1;                 // 1 = doprava, -1 = doľava
+  score = 0; level = 1;
+  spawnEvery = 12;            // tikov medzi pokusmi o nový atribút (12 = 0,24 s)
+  startLevel();
+}
+
+/* Na začiatku úrovne je v každom riadku jeden Attributer zľava aj sprava.
+   Každá strana riadku má svoju farbu, ktorá sa už nemení. */
+function startLevel() {
+  grid = Array.from({ length: PLAY_ROWS }, () => new Array(COLS).fill(-1));
+  leftColor = Array.from({ length: PLAY_ROWS }, randomColor);
+  rightColor = Array.from({ length: PLAY_ROWS }, randomColor);
+  leftFill = new Array(PLAY_ROWS).fill(1);
+  rightFill = new Array(PLAY_ROWS).fill(1);
+  for (let r = 0; r < PLAY_ROWS; r++) {
+    grid[r][0] = leftColor[r];
+    grid[r][COLS - 1] = rightColor[r];
+  }
   bullet = null;
-  score = 0; hits = 0; level = 1;
-  spawnEvery = 30;            // tikov medzi novými atribútmi (30 = 0,6 s)
   spawnTimer = 50;
   borderColor = BLACK; borderTimer = 0;
   state = 'play';
 }
 
-/* Attributer pribudne na náhodnom riadku z ľavej alebo pravej strany */
+/* Pokus o rast: náhodný riadok a strana. Vyčistená strana riadku už nerastie. */
 function spawn() {
   const row = Math.floor(Math.random() * PLAY_ROWS);
-  const color = 1 + Math.floor(Math.random() * 7) + (Math.random() < 0.5 ? BRIGHT : 0);
   if (Math.random() < 0.5) {
-    grid[row][leftFill[row]] = color;
+    if (leftFill[row] === 0) return;
+    grid[row][leftFill[row]] = leftColor[row];
     leftFill[row]++;
     if (leftFill[row] >= MAX_FILL) gameOver();
   } else {
-    grid[row][COLS - 1 - rightFill[row]] = color;
+    if (rightFill[row] === 0) return;
+    grid[row][COLS - 1 - rightFill[row]] = rightColor[row];
     rightFill[row]++;
     if (rightFill[row] >= MAX_FILL) gameOver();
   }
@@ -125,13 +140,17 @@ function updateBullet() {
 
 function hit() {
   bullet = null;
-  hits++;
   score += 10 * level;
   borderColor = BLUE; borderTimer = 2;
   beep(220, 40);
-  if (hits % 10 === 0) {                          // každých 10 zásahov rýchlejšie
+  if (leftFill.every(n => n === 0) && rightFill.every(n => n === 0)) {
+    /* všetko vystrieľané: ďalšia úroveň, atribúty pribúdajú rýchlejšie */
     level++;
-    spawnEvery = Math.max(5, spawnEvery - 3);
+    spawnEvery = Math.max(1, Math.floor(spawnEvery * 0.8));
+    state = 'level';
+    levelTimer = 0;
+    borderColor = BLACK;
+    beep(880, 300);
   }
 }
 
@@ -151,7 +170,7 @@ addEventListener('keydown', e => {
   held[e.key] = true;
 
   if (state !== 'play') {
-    if (e.key === ' ' && (state === 'title' || overTimer > 50)) newGame();
+    if (e.key === ' ' && (state === 'title' || (state === 'over' && overTimer > 50))) newGame();
     return;
   }
   switch (e.key) {
@@ -167,6 +186,7 @@ addEventListener('keyup', e => { held[e.key] = false; });
 /* ---- Hlavná slučka ---------------------------------------------------- */
 function update() {
   if (state === 'over') { overTimer++; return; }
+  if (state === 'level') { if (++levelTimer >= 100) startLevel(); return; }
   if (state !== 'play') return;
 
   /* podržaná šípka hore/dole opakuje pohyb */
@@ -245,6 +265,8 @@ function draw() {
   }
   drawRocket();
   drawStatus();
+
+  if (state === 'level') centered(` UROVEN ${level} `, 10, BLACK, levelTimer & 8 ? CYAN + BRIGHT : YELLOW + BRIGHT);
 
   if (state === 'over') {
     centered(' KIRA PADLA ', 9, WHITE + BRIGHT, RED);
